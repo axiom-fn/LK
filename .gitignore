@@ -1,0 +1,16 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+app/build/
+# vendored Xposed api jar (download separately, see README)
+# app/libs/*.jar  -> keep tracked if you vendor it; comment this out to commit the jar
+dist/
+*.apk
+*.zip
+!module/**/*

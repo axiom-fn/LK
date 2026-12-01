@@ -1,0 +1,41 @@
+#!/system/bin/sh
+# KernelSU install script.
+
+CONF_DIR=/data/adb/mccmnc
+
+ui_print "- LK MCC/MNC: preparing $CONF_DIR"
+mkdir -p "$CONF_DIR"
+
+if [ ! -f "$CONF_DIR/config.json" ]; then
+  cat > "$CONF_DIR/config.json" <<'EOF'
+{"enabled":false,"mode":"per_app","global":{"action":"off"},"apps":{}}
+EOF
+fi
+
+if [ ! -f "$CONF_DIR/props.env" ]; then
+  cat > "$CONF_DIR/props.env" <<'EOF'
+# Global property/native layer. The WebUI rewrites this file.
+GLOBAL_ENABLED=0
+GLOBAL_ACTION=off      # off | hide | spoof
+NUMERIC=               # spoof PLMN, e.g. 00101
+ALPHA=                 # spoof operator name
+ISO=                   # spoof country iso, e.g. us
+EOF
+fi
+
+chmod 0700 "$CONF_DIR"
+chmod 0600 "$CONF_DIR"/*.json "$CONF_DIR"/*.env 2>/dev/null
+
+# Try to install the bundled LSPosed APK if present (may fail in some recoveries;
+# install manually if so, then enable it in the LSPosed manager).
+if [ -f "$MODPATH/lk-mccmnc.apk" ]; then
+  ui_print "- Installing LSPosed module APK"
+  pm install -r "$MODPATH/lk-mccmnc.apk" >/dev/null 2>&1 \
+    && ui_print "  done" \
+    || ui_print "  (pm install failed — install $MODPATH/lk-mccmnc.apk by hand)"
+fi
+
+ui_print "- Enable the LK module in LSPosed and pick your scope:"
+ui_print "    per-app : tick target apps"
+ui_print "    global  : tick 'Android System' + com.android.phone"
+ui_print "- WebUI: open this module's WebUI from the KernelSU app."

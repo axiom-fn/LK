@@ -1,0 +1,7 @@
+<resources>
+    <!-- Hint list for the LSPosed manager scope picker -->
+    <string-array name="xposed_scope">
+        <item>android</item>
+        <item>com.android.phone</item>
+    </string-array>
+</resources>

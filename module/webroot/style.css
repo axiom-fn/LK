@@ -1,0 +1,42 @@
+:root {
+  --bg: #0f1115; --card: #171a21; --inner: #1f232c; --fg: #e6e8ec;
+  --muted: #9aa3b2; --line: #2a2f3a; --accent: #5b8cff; --accent-fg: #fff;
+  --ok: #3ecf8e; --err: #ff6b6b;
+}
+@media (prefers-color-scheme: light) {
+  :root { --bg:#f4f5f7; --card:#fff; --inner:#f0f1f4; --fg:#15181d;
+          --muted:#5c6572; --line:#e2e5ea; }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.45 -apple-system, Roboto, "Segoe UI", sans-serif;
+  padding: max(16px, env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+}
+header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 15px; margin: 0 0 10px; color: var(--muted); font-weight: 600; }
+.status { font-size:12px; color:var(--muted); }
+.status.ok { color: var(--ok); } .status.err { color: var(--err); }
+main { max-width: 680px; margin: 0 auto; }
+.card { background: var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:14px; }
+.card.inner { background: var(--inner); }
+.row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 0; }
+.rule { display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:8px; }
+.rule select { grid-column: 1 / -1; }
+input, select {
+  width:100%; background: var(--inner); color: var(--fg);
+  border:1px solid var(--line); border-radius:10px; padding:10px; font-size:14px;
+}
+.appHead { display:flex; gap:8px; align-items:center; }
+.appHead .f-pkg { flex:1; }
+.muted { color: var(--muted); font-size:12px; margin:8px 0 0; }
+code { background: var(--inner); padding:1px 5px; border-radius:6px; }
+.actions { display:flex; gap:10px; justify-content:flex-end; margin: 4px 0 10px; }
+button { border:none; border-radius:10px; padding:11px 16px; font-size:14px; font-weight:600; }
+button.primary { background: var(--accent); color: var(--accent-fg); }
+button.ghost { background: transparent; color: var(--fg); border:1px solid var(--line); }
+button.del { padding:8px 11px; }
+.log { background:#000; color:#9fe; border-radius:10px; padding:10px; font-size:11px;
+  white-space:pre-wrap; max-height:160px; overflow:auto; display:none; }
+.log.show { display:block; }

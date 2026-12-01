@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>LK MCC/MNC</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>LK&nbsp;MCC/MNC</h1>
+    <span id="status" class="status">loading…</span>
+  </header>
+
+  <main>
+    <section class="card">
+      <label class="row">
+        <span>Enabled</span>
+        <input type="checkbox" id="enabled" />
+      </label>
+      <label class="row">
+        <span>Mode</span>
+        <select id="mode">
+          <option value="per_app">Per-app</option>
+          <option value="global">Global</option>
+        </select>
+      </label>
+      <p class="muted" id="modeHint"></p>
+    </section>
+
+    <section class="card" id="globalCard">
+      <h2>Global rule</h2>
+      <div class="rule" id="globalRule"></div>
+      <p class="muted">Global also drives the property/native layer (service.sh) for
+        the no-permission <code>getSimOperator()</code> path and native <code>getprop</code>.</p>
+    </section>
+
+    <section class="card" id="appsCard">
+      <h2>Per-app rules</h2>
+      <div id="apps"></div>
+      <button class="ghost" id="addApp">+ Add app</button>
+      <p class="muted">Also tick each app in the LSPosed manager scope.</p>
+    </section>
+
+    <div class="actions">
+      <button id="reload" class="ghost">Reload</button>
+      <button id="save" class="primary">Save &amp; apply</button>
+    </div>
+    <pre id="log" class="log"></pre>
+  </main>
+
+  <template id="ruleTpl">
+    <select class="f-action">
+      <option value="off">off</option>
+      <option value="hide">hide</option>
+      <option value="spoof">spoof</option>
+    </select>
+    <input class="f-mcc"  inputmode="numeric" placeholder="MCC e.g. 310" />
+    <input class="f-mnc"  inputmode="numeric" placeholder="MNC e.g. 260" />
+    <input class="f-name" placeholder="Operator name" />
+    <input class="f-iso"  placeholder="ISO e.g. us" />
+    <input class="f-cid"  inputmode="numeric" placeholder="Carrier id (-1)" />
+  </template>
+
+  <template id="appTpl">
+    <div class="appRow card inner">
+      <div class="appHead">
+        <input class="f-pkg" placeholder="com.example.app" />
+        <button class="ghost del">✕</button>
+      </div>
+      <div class="rule"></div>
+    </div>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

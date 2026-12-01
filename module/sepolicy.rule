@@ -1,0 +1,14 @@
+# No extra SELinux rules are required for the resetprop watcher in service.sh.
+#
+# OPTIONAL — experimental "A3": block only third-party apps from reading the SIM
+# operator properties at the SELinux layer (system apps keep reading them). This is
+# ROM-specific and can have side effects (other props sharing the same type become
+# unreadable, and zygote pre-mapping can defeat it). VERIFY the property type first:
+#
+#     getprop -Z gsm.sim.operator.numeric
+#
+# then, if it is telephony_status_prop on your ROM, uncomment:
+#
+# deny untrusted_app_all telephony_status_prop file { open read getattr map }
+#
+# Test with `logcat | grep avc` and roll back if a legitimate app breaks.

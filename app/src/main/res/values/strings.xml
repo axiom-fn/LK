@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">LK MCC/MNC</string>
+    <string name="module_desc">Hide or spoof MCC/MNC, operator name and carrier id — per-app or global. Scope: pick target apps (per-app) or Android System + Phone (global).</string>
+
+    <string name="hint_global">Global mode: also tick "Android System" (system_server) and "com.android.phone" in LSPosed scope.</string>
+    <string name="hint_perapp">Per-app mode: tick each target app in LSPosed scope, then set its action below.</string>
+</resources>
