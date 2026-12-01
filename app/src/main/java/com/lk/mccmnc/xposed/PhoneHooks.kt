@@ -13,7 +13,7 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage.LoadPackageParam
  * native getprop path — so this file deliberately does not fight the property source.
  *
  * ⚠ VERIFY ON YOUR ROM (ColorOS 17): OPLUS usually subclasses the AOSP service as
- * Oplus*/Oppo*. hookAllMethods only binds methods DECLARED on the exact class, so we
+ * Oplus-/Oppo-prefixed. hookAllMethods only binds methods DECLARED on the exact class, so we
  * hook BOTH the AOSP base (covers inherited, non-overridden methods) AND the OPLUS
  * subclass (covers overrides). Missing classes are skipped harmlessly — check
  * `logcat | grep '\[LK\]'` for which actually bound. Discover the real names with:

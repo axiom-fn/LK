@@ -1,0 +1,25 @@
+#!/sbin/sh
+##############################################################
+# Module installer entry.
+# - Magisk / custom recovery: use Magisk's util_functions + install_module.
+# - KernelSU / APatch: these install via their own installer and run
+#   customize.sh directly; this file is not used by them, so we exit cleanly
+#   instead of aborting with a "install Magisk" message.
+##############################################################
+
+umask 022
+ui_print() { echo "$1"; }
+
+OUTFD=$2
+ZIPFILE=$3
+
+mount /data 2>/dev/null
+
+if [ -f /data/adb/magisk/util_functions.sh ]; then
+  . /data/adb/magisk/util_functions.sh
+  install_module
+  exit 0
+fi
+
+# Non-Magisk root (KernelSU/APatch): nothing to do here.
+exit 0

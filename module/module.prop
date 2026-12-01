@@ -3,4 +3,4 @@ name=LK MCC/MNC Spoofer
 version=v1.0
 versionCode=1
 author=LK
-description=Global property/native layer for MCC/MNC hide & spoof, plus a WebUI. Pairs with the LK LSPosed module (handles per-app and Binder paths). Install the LSPosed APK separately.
+description=KernelSU module: globally hide or spoof MCC/MNC, operator name and country ISO via a resetprop watcher, driven by a WebUI. Works standalone. Optional LK LSPosed add-on extends it to per-app and Binder-level APIs.

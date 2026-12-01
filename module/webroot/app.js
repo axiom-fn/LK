@@ -139,11 +139,16 @@ async function save() {
     await execRoot(`mkdir -p '${CONF_DIR}'`);
     await writeFile(CONF, json, "0600");
     await writeFile(ENV, envFile(cfg), "0600");
-    // push into the app so the LSPosed hooks reload without a reboot
-    const b = b64utf8(json);
-    await execRoot(
-      `am broadcast -n ${PKG}/.ConfigReceiver -a ${PKG}.action.RELOAD --es b64 '${b}'`
-    );
+    // Kick the property watcher so Global changes apply without a reboot.
+    await execRoot(`touch '${ENV}'`);
+    // Optional: if the companion LSPosed module APK is installed, push a live reload
+    // for per-app / Binder hooks. Best-effort — never fails the save when absent.
+    try {
+      const b = b64utf8(json);
+      await execRoot(
+        `am broadcast -n ${PKG}/.ConfigReceiver -a ${PKG}.action.RELOAD --es b64 '${b}' 2>/dev/null || true`
+      );
+    } catch (_) { /* LSPosed add-on not installed — Global (KSU) path still applied */ }
     log("Saved & applied.", "ok");
     toastMsg("LK: saved & applied");
   } catch (e) {
