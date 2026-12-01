@@ -23,6 +23,21 @@ ISO=                   # spoof country iso, e.g. us
 EOF
 fi
 
+if [ ! -f "$CONF_DIR/extra_props.list" ]; then
+  cat > "$CONF_DIR/extra_props.list" <<'EOF'
+# Device-specific leaking props (ColorOS has extra ones). Not touched by the WebUI.
+# Format:  kind=prop     kind = numeric | alpha | iso
+# Discover on device:
+#   getprop | grep -iE 'operator|iso-country'
+#   getprop | grep <your real MCC, e.g. 466>
+# Examples (uncomment / edit after you confirm they exist on YOUR ColorOS build):
+# numeric=vendor.gsm.sim.operator.numeric
+# alpha=vendor.gsm.operator.alpha
+# iso=vendor.gsm.operator.iso-country
+# numeric=persist.radio.sim.operator.numeric
+EOF
+fi
+
 chmod 0700 "$CONF_DIR"
 chmod 0600 "$CONF_DIR"/*.json "$CONF_DIR"/*.env 2>/dev/null
 

@@ -12,31 +12,39 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage.LoadPackageParam
  * handled globally by the KSU `resetprop` layer (service.sh), which also covers the
  * native getprop path — so this file deliberately does not fight the property source.
  *
- * ⚠ VERIFY ON YOUR ROM: class/method names below are AOSP. On a MTK/OEM Android 17
- * build some may be renamed. Each hook is independent and only logs on mismatch.
- * Dump candidates with:  `adb shell dumpsys package com.android.phone` and by
- * decompiling services.jar / the Phone apk.
+ * ⚠ VERIFY ON YOUR ROM (ColorOS 17): OPLUS usually subclasses the AOSP service as
+ * Oplus*/Oppo*. hookAllMethods only binds methods DECLARED on the exact class, so we
+ * hook BOTH the AOSP base (covers inherited, non-overridden methods) AND the OPLUS
+ * subclass (covers overrides). Missing classes are skipped harmlessly — check
+ * `logcat | grep '\[LK\]'` for which actually bound. Discover the real names with:
+ *   adb shell dumpsys telephony.registry   /   decompile product/priv-app Phone apk.
  */
 object PhoneHooks {
+
+    // Base first, then ColorOS/OPLUS candidates (guesses — bind-if-present).
+    private val PIM_CLASSES = listOf(
+        "com.android.phone.PhoneInterfaceManager",
+        "com.android.phone.OplusPhoneInterfaceManager",
+        "com.android.phone.OppoPhoneInterfaceManager",
+        "com.oplus.phone.OplusPhoneInterfaceManager",
+    )
 
     fun install(lp: LoadPackageParam) {
         val cl = lp.classLoader
         fun rule(): Rule = XConfig.current().ruleFor(null)  // global rule
 
-        val pim = "com.android.phone.PhoneInterfaceManager"
-
-        hookAll(pim, cl, "getNetworkCountryIsoForPhone") { p ->
-            val r = rule(); if (r.action == "off") return@hookAll
+        forEachClass("getNetworkCountryIsoForPhone", cl) { p ->
+            val r = rule(); if (r.action == "off") return@forEachClass
             p.result = if (r.action == "hide") "" else r.iso
         }
         for (m in listOf("getSubscriptionCarrierId", "getSubscriptionSpecificCarrierId")) {
-            hookAll(pim, cl, m) { p ->
-                val r = rule(); if (r.action == "off") return@hookAll
+            forEachClass(m, cl) { p ->
+                val r = rule(); if (r.action == "off") return@forEachClass
                 p.result = if (r.action == "hide") -1 else r.carrierId
             }
         }
-        hookAll(pim, cl, "getSubscriptionCarrierName") { p ->
-            val r = rule(); if (r.action == "off") return@hookAll
+        forEachClass("getSubscriptionCarrierName", cl) { p ->
+            val r = rule(); if (r.action == "off") return@forEachClass
             p.result = if (r.action == "hide") "" else r.name
         }
 
@@ -53,6 +61,14 @@ object PhoneHooks {
         // }
 
         XposedBridge.log("[LK] PhoneHooks installed")
+    }
+
+    /** Hook [method] on every candidate PIM class that exists. */
+    private inline fun forEachClass(
+        method: String, cl: ClassLoader,
+        crossinline after: (XC_MethodHook.MethodHookParam) -> Unit,
+    ) {
+        for (c in PIM_CLASSES) hookAll(c, cl, method) { after(it) }
     }
 
     private inline fun hookAll(

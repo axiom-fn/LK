@@ -21,9 +21,15 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage.LoadPackageParam
  */
 object SystemServerHooks {
 
+    // AOSP base + ColorOS/OPLUS candidate names (bind-if-present).
+    private val REGISTRY_CLASSES = listOf(
+        "com.android.server.TelephonyRegistry",
+        "com.android.server.OplusTelephonyRegistry",
+        "com.oplus.server.telephony.OplusTelephonyRegistry",
+    )
+
     fun install(lp: LoadPackageParam) {
         val cl = lp.classLoader
-        val reg = "com.android.server.TelephonyRegistry"
 
         val denyWhenHide = object : XC_MethodReplacement() {
             override fun replaceHookedMethod(param: MethodHookParam): Any {
@@ -36,12 +42,15 @@ object SystemServerHooks {
             }
         }
 
-        for (m in listOf("checkFineLocationAccess", "checkCoarseLocationAccess")) {
-            try {
-                XposedBridge.hookAllMethods(
-                    XposedHelpers.findClass(reg, cl), m, denyWhenHide)
-            } catch (t: Throwable) {
-                XposedBridge.log("[LK] skip $reg#$m: $t")
+        for (reg in REGISTRY_CLASSES) {
+            for (m in listOf("checkFineLocationAccess", "checkCoarseLocationAccess")) {
+                try {
+                    XposedBridge.hookAllMethods(
+                        XposedHelpers.findClass(reg, cl), m, denyWhenHide)
+                    XposedBridge.log("[LK] hooked $reg#$m")
+                } catch (t: Throwable) {
+                    XposedBridge.log("[LK] skip $reg#$m: $t")
+                }
             }
         }
 

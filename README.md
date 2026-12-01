@@ -3,9 +3,10 @@
 Hide or spoof **MCC/MNC, operator name, country ISO and carrier id** from apps on a
 rooted device — **per-app** or **global** — with a built-in app UI and a **KernelSU WebUI**.
 
-Target: **Android 17 / MediaTek Dimensity 9400+** (works back to Android 10 for the
-per-app path). Per-app hooks use public SDK classes and are ROM-independent; the global
-server-side hooks use AOSP internals and are flagged `VERIFY ON YOUR ROM`.
+Target: **ColorOS 17 (Android 17) / MediaTek Dimensity 9400+** (works back to Android 10
+for the per-app path). Per-app hooks use public SDK classes and are ROM-independent; the
+global server-side hooks use AOSP internals + OPLUS subclass candidates and are flagged
+`VERIFY ON YOUR ROM` — see **ColorOS 17 notes** below.
 
 > Personal privacy / anti-fingerprinting tool for your own device. You are responsible
 > for complying with the terms of any app you run it against.
@@ -121,6 +122,36 @@ LSPosed on Android 17). To move to `io.github.libxposed:api`, swap `HookEntry` t
    module → Open WebUI). Both write the same config; the WebUI applies without reboot.
 
 ---
+
+## ColorOS 17 notes
+
+The **per-app path needs no changes** — ColorOS cannot rename the public
+`android.telephony.*` classes it hooks. Only global mode may need tuning:
+
+- **OPLUS subclasses**: `PhoneHooks` and `SystemServerHooks` already try the AOSP base
+  *and* `Oplus*`/`Oppo*` candidate class names, binding whichever exist. After enabling
+  global mode, confirm what bound:
+  ```bash
+  adb logcat | grep '\[LK\]'      # look for "hooked …" vs "skip …"
+  ```
+  If everything says `skip`, dump the real names and send them to me:
+  ```bash
+  adb shell dumpsys telephony.registry
+  # decompile the Phone apk (usually /system_ext or /product priv-app) and services.jar
+  ```
+- **Extra vendor props**: ColorOS tends to expose `vendor.gsm.*` / `persist.radio.*`
+  copies of the operator. Find and register them (survives WebUI saves):
+  ```bash
+  adb shell "getprop | grep -iE 'operator|iso-country'"
+  adb shell "getprop | grep 466"      # your real MCC
+  # then add lines to /data/adb/mccmnc/extra_props.list, e.g.  numeric=vendor.gsm.operator.numeric
+  ```
+- **LSPosed on ColorOS**: use the Zygisk flavour via ZygiskNext/ReZygisk. In ColorOS
+  **Settings → Apps**, give the **LK MCC/MNC** app *Auto-launch / background* allowance and
+  turn **battery optimization off** for it, so the WebUI's reload broadcast is delivered.
+  (Config persists in prefs regardless, but the live reload needs the app reachable.)
+- **APK install**: if ColorOS blocks the bundled debug APK at flash time, install
+  `/data/adb/modules/lk_mccmnc/lk-mccmnc.apk` manually and allow "unknown sources".
 
 ## Test on device (no emulator can do this)
 

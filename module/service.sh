@@ -10,12 +10,33 @@
 # is the LSPosed module's job.
 
 CONF=/data/adb/mccmnc/props.env
+# Optional, device-specific. One "kind=prop" per line (kind: numeric|alpha|iso).
+# The WebUI never rewrites this file, so your ColorOS discoveries survive a save.
+# Find them on device:   getprop | grep -iE 'operator|iso-country'
+#                        getprop | grep <your real MCC, e.g. 466>
+EXTRA=/data/adb/mccmnc/extra_props.list
 
 NUM_PROPS="gsm.sim.operator.numeric gsm.operator.numeric"
 ALPHA_PROPS="gsm.sim.operator.alpha gsm.operator.alpha"
 ISO_PROPS="gsm.sim.operator.iso-country gsm.operator.iso-country"
 
+load_extras() {   # append user-listed props into the three groups
+  [ -f "$EXTRA" ] || return
+  while IFS='=' read -r kind prop; do
+    case "$kind" in
+      \#*|"") : ;;
+      numeric) NUM_PROPS="$NUM_PROPS $prop" ;;
+      alpha)   ALPHA_PROPS="$ALPHA_PROPS $prop" ;;
+      iso)     ISO_PROPS="$ISO_PROPS $prop" ;;
+    esac
+  done < "$EXTRA"
+}
+
+# Only touch props that already EXIST, so we never create bogus vendor props.
+prop_exists() { [ -n "$(resetprop "$1" 2>/dev/null)" ] || getprop | grep -q "^\[$1\]"; }
+
 setprop_if_diff() {   # $1=prop  $2=desired
+  prop_exists "$1" || return
   cur=$(getprop "$1")
   [ "$cur" = "$2" ] && return
   resetprop -n "$1" "$2"
@@ -25,6 +46,12 @@ apply() {
   # defaults
   GLOBAL_ENABLED=0; GLOBAL_ACTION=off; NUMERIC=; ALPHA=; ISO=
   [ -f "$CONF" ] && . "$CONF"
+
+  # rebuild prop groups from base each pass, then merge device-specific extras
+  NUM_PROPS="gsm.sim.operator.numeric gsm.operator.numeric"
+  ALPHA_PROPS="gsm.sim.operator.alpha gsm.operator.alpha"
+  ISO_PROPS="gsm.sim.operator.iso-country gsm.operator.iso-country"
+  load_extras
 
   [ "$GLOBAL_ENABLED" = "1" ] || return
   case "$GLOBAL_ACTION" in
